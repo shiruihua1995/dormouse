@@ -4,7 +4,7 @@
 #include <objbase.h>
 #include <windows.h>
 
-#include <gdiplus.h>
+#include "gdiplus_compat.h"
 
 #include <algorithm>
 #include <cstring>

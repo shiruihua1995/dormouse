@@ -1,6 +1,7 @@
 // 鍥炬爣搴撳疄鐜帮細path 甯搁噺 + M/L/H/V/A/Z 瀛愰泦瑙ｆ瀽鍣紙Rust icons.rs 绉绘锛夈€?
 #include "gui/icons.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace gui {

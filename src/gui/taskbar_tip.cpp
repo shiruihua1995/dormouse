@@ -5,7 +5,7 @@
 #include <windows.h>
 
 #include <objbase.h>  // IStream：gdiplus 头依赖它
-#include <gdiplus.h>
+#include "gdiplus_compat.h"
 #include <uiautomation.h>
 
 #include <algorithm>

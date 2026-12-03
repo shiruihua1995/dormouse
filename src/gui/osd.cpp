@@ -10,7 +10,7 @@
 #include <windows.h>
 #include <objbase.h>  // IStream：gdiplus 头依赖它（与 window.cpp / quick_panel.cpp 同一处理）
 
-#include <gdiplus.h>
+#include "gdiplus_compat.h"
 
 #include "gui/dpi.h"
 #include "gui/icons.h"

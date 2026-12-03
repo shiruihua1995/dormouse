@@ -10,7 +10,7 @@
 
 #include <objbase.h>  // IStream（gdiplus 依赖
 #include <windows.h>
-#include <gdiplus.h>
+#include "gdiplus_compat.h"
 
 #include "gui/dpi.h"
 #include "gui/icons.h"

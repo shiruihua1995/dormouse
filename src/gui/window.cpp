@@ -30,7 +30,7 @@
 // 自动解除键鼠禁用（3.21.0）。链接库 wtsapi32 见 CMakeLists。
 #include <wtsapi32.h>
 
-#include <gdiplus.h>
+#include "gdiplus_compat.h"
 
 #include "cloud_poll_config.h"
 #include "config_store.h"

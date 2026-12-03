@@ -13,7 +13,7 @@
 #include <windows.h>
 #include <windowsx.h>  // GET_X_LPARAM / GET_Y_LPARAM
 
-#include <gdiplus.h>
+#include "gdiplus_compat.h"
 
 #include <algorithm>
 #include <cmath>
