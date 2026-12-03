@@ -5,6 +5,8 @@ project(hibernate_ctl CXX)
 
 include(CTest)
 
+option(HIBERNATE_CTL_WINUI_SETTINGS "Enable the experimental external WinUI settings window" OFF)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(MSVC)
@@ -250,6 +252,11 @@ add_executable(hibernate_ctl
   src/app.manifest
   "${CMAKE_CURRENT_BINARY_DIR}/app.rc"
 )
+
+if(HIBERNATE_CTL_WINUI_SETTINGS)
+  target_sources(hibernate_ctl PRIVATE src/gui/winui_settings.cpp)
+  target_compile_definitions(hibernate_ctl PRIVATE HIBERNATE_CTL_WINUI_SETTINGS=1)
+endif()
 
 # HIBERNATE_CTL_REMOTE：云控代码是否编译进二进制（none 后端为纯离线构建，
 # cloud_link.cpp 不参与编译，stub 提供同名空实现）。

@@ -18,6 +18,7 @@
 #include <cstdlib>
 #include <cwchar>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <thread>
 
@@ -73,6 +74,9 @@
 #include "screenshot/snap.h"
 #include "gui/slider_math.h"
 #include "gui/settings_host.h"
+#ifdef HIBERNATE_CTL_WINUI_SETTINGS
+#include "gui/winui_settings.h"
+#endif
 #include "gui/tray.h"
 #include "gui/widgets.h"
 #include "power.h"
@@ -1249,6 +1253,74 @@ void handle_program_result() {
   runtime::invalidate();
 }
 
+#ifdef HIBERNATE_CTL_WINUI_SETTINGS
+void show_legacy_settings(HWND hwnd) {
+  g_ui.page = Page::Settings;
+  runtime::invalidate();
+  if (hwnd) {
+    ShowWindow(hwnd, SW_SHOW);
+    SetForegroundWindow(hwnd);
+  }
+}
+
+void handle_winui_request(HWND hwnd, winui_settings::Request& request) {
+  using nlohmann::json;
+  try {
+    const auto input = json::parse(request.input);
+    const std::string op = input.at("op").get<std::string>();
+    Cmd command = CMD_NONE;
+    if (op == "open_legacy_settings") {
+      show_legacy_settings(hwnd);
+    } else if (op == "set_autostart" || op == "set_minimize_to_tray" || op == "set_remind") {
+      const bool value = input.at("value").get<bool>();
+      if (op == "set_autostart" && value != g_ui.settings.autostart) command = CMD_SET_AUTOSTART;
+      if (op == "set_minimize_to_tray" && value != g_ui.settings.minimize_to_tray) command = CMD_SET_TRAY_MIN;
+      if (op == "set_remind" && value != g_ui.settings.remind) command = CMD_SET_REMIND;
+    } else if (op == "set_theme") {
+      const auto value = input.at("value").get<std::string>();
+      if (value == "light") command = CMD_SET_THEME_LIGHT;
+      else if (value == "dark") command = CMD_SET_THEME_DARK;
+      else if (value == "system") command = CMD_SET_THEME_SYS;
+      else throw std::invalid_argument("invalid theme");
+    } else if (op == "set_remind_lead" || op == "set_poll_interval") {
+      const auto& value = input.at("value");
+      if (!value.is_number_integer() || (value.is_number_unsigned() && value.get<uint64_t>() > 2147483647ULL))
+        throw std::invalid_argument("expected integer");
+      const int64_t number = value.get<int64_t>();
+      if (op == "set_remind_lead") {
+        if (number != 0 && (number < 5 || number > 600)) throw std::invalid_argument("invalid reminder lead");
+        g_ui.settings.remind_lead_text = std::to_string(number);
+        edit_fields::set_text("remind_lead", g_ui.settings.remind_lead_text);
+        command = CMD_SET_REMIND_LEAD;
+      } else {
+        if (number < 10 || number > 2147483647LL) throw std::invalid_argument("invalid poll interval");
+        g_ui.settings.cloud_poll_interval_text = std::to_string(number);
+        edit_fields::set_text("poll_interval", g_ui.settings.cloud_poll_interval_text);
+        command = CMD_SET_POLL_INTERVAL;
+      }
+    } else if (op == "check_update" || op == "open_program_config") {
+      ShowWindow(hwnd, SW_SHOW);
+      SetForegroundWindow(hwnd);
+      command = op == "check_update" ? CMD_SET_CHECK_UPDATE : CMD_SET_OPEN_PROGRAM_CONFIG;
+    } else if (op != "get_state") {
+      throw std::invalid_argument("unsupported operation");
+    }
+    if (command != CMD_NONE && g_app) dispatch_command(command, g_ui, *g_app, hwnd);
+    runtime::invalidate();
+    json state = {
+        {"autostart", g_ui.settings.autostart},
+        {"minimize_to_tray", g_ui.settings.minimize_to_tray},
+        {"remind", g_ui.settings.remind},
+        {"remind_lead", power_remind::remind_lead_sec()},
+        {"theme", theme_mode_str(g_ui.settings.theme)},
+        {"poll_interval", g_ui.settings.cloud_poll_interval_sec.load()}};
+    request.output = json{{"ok", true}, {"state", std::move(state)}}.dump();
+  } catch (const std::exception&) {
+    request.output = json{{"ok", false}, {"error", "invalid or unsupported request"}}.dump();
+  }
+}
+#endif
+
 // ───────────────────────── 托盘动作（UI 线程执行） ─────────────────────────
 
 void handle_tray_action(TrayAction action, LPARAM param) {
@@ -1291,8 +1363,12 @@ void handle_tray_action(TrayAction action, LPARAM param) {
       runtime::invalidate();
       break;
     case TrayAction::GotoSettings:
+#ifdef HIBERNATE_CTL_WINUI_SETTINGS
+      if (!winui_settings::launch(hwnd)) show_legacy_settings(hwnd);
+#else
       g_ui.page = Page::Settings;
       runtime::invalidate();
+#endif
       break;
     case TrayAction::CheckUpdate:
       // 先亮窗口：检查结果与升级对话框都画在主窗口上，藏在托盘里等于没提示
@@ -1319,6 +1395,13 @@ void handle_tray_action(TrayAction action, LPARAM param) {
 
 LRESULT CALLBACK wndproc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
   switch (msg) {
+#ifdef HIBERNATE_CTL_WINUI_SETTINGS
+    case winui_settings::kRequestMessage:
+      if (!lParam) show_legacy_settings(hwnd);
+      else if (winui_settings::is_request(lParam))
+        handle_winui_request(hwnd, *reinterpret_cast<winui_settings::Request*>(lParam));
+      return 0;
+#endif
     case WM_CREATE:
       return 0;
     case WM_ERASEBKGND:

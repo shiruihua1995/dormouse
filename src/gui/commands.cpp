@@ -27,6 +27,9 @@
 #include "gui/runtime.h"
 #include "gui/screenshot_host.h"
 #include "gui/settings_host.h"
+#ifdef HIBERNATE_CTL_WINUI_SETTINGS
+#include "gui/winui_settings.h"
+#endif
 #include "screenshot/image_io.h"
 #include "gui/slider_math.h"
 #include "gui/thermal_guard.h"
@@ -142,7 +145,12 @@ void on_nav_command(Cmd id, UiState& st) {
     case CMD_NAV_PLANS: st.page = Page::Plans; break;
     case CMD_NAV_WAKE: st.page = Page::Wake; break;
     case CMD_NAV_PROGRAMS: st.page = Page::Programs; break;
-    case CMD_NAV_SETTINGS: st.page = Page::Settings; break;
+    case CMD_NAV_SETTINGS:
+#ifdef HIBERNATE_CTL_WINUI_SETTINGS
+      if (winui_settings::launch(runtime::main_hwnd.load())) break;
+#endif
+      st.page = Page::Settings;
+      break;
     case CMD_NAV_DISPLAY: st.page = Page::Display; break;
     case CMD_NAV_METRICS: st.page = Page::Metrics; break;
     case CMD_NAV_SCREENSHOT: st.page = Page::Screenshot; break;
@@ -2428,7 +2436,12 @@ bool dispatch_shortcut(int vk, bool ctrl, UiState& st) {
     case '2': st.page = Page::Plans; return true;
     case '3': st.page = Page::Wake; return true;
     case '4': st.page = Page::Programs; return true;
-    case '5': st.page = Page::Settings; return true;
+    case '5':
+#ifdef HIBERNATE_CTL_WINUI_SETTINGS
+      if (winui_settings::launch(runtime::main_hwnd.load())) return true;
+#endif
+      st.page = Page::Settings;
+      return true;
     // Ctrl+6 = 显示与音量（侧栏顺序排在设置之前，但号段沿用递增，避免改掉既有肌肉记忆）
     case '6': st.page = Page::Display; return true;
     // Ctrl+7 = 性能监控（3.20.0）

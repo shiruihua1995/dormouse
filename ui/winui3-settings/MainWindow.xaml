@@ -1,0 +1,49 @@
+<Window
+    x:Class="WinUI3Settings.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="睡鼠管家 · 设置">
+    <Grid x:Name="Root" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel MaxWidth="820" Padding="32" Spacing="16">
+                <TextBlock Text="设置" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock Text="应用行为、远程接口与关于" Opacity="0.7" />
+                <InfoBar x:Name="Status" IsOpen="True" IsClosable="False" Severity="Informational" Title="正在连接睡鼠管家…" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="重新连接" Click="Reconnect_Click" />
+                    <Button Content="打开原版设置" Click="Legacy_Click" x:Name="LegacyButton" IsEnabled="False" />
+                </StackPanel>
+                <StackPanel x:Name="SettingsPanel" IsEnabled="False" Spacing="14">
+                    <TextBlock Text="常规" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <ToggleSwitch x:Name="Autostart" Header="开机自启" OnContent="登录 Windows 后自动驻留托盘" OffContent="登录 Windows 后自动驻留托盘" Toggled="Toggle_Changed" />
+                    <ToggleSwitch x:Name="Tray" Header="关闭窗口时最小化到托盘" OnContent="关闭按钮不退出程序" OffContent="关闭按钮不退出程序" Toggled="Toggle_Changed" />
+                    <ToggleSwitch x:Name="Remind" Header="执行前提醒" OnContent="计划触发前弹提醒（系统通知 + 置顶浮层）" OffContent="计划触发前弹提醒（系统通知 + 置顶浮层）" Toggled="Toggle_Changed" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox x:Name="Lead" Header="执行前提醒提前量（秒，0 = 关闭）" Width="220" InputScope="Number" />
+                        <Button Content="应用" VerticalAlignment="Bottom" Click="Lead_Click" />
+                    </StackPanel>
+                    <TextBlock Text="主题" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <ComboBox x:Name="Theme" Width="220" HorizontalAlignment="Left" SelectionChanged="Theme_Changed">
+                        <ComboBoxItem Content="亮" Tag="light" />
+                        <ComboBoxItem Content="暗" Tag="dark" />
+                        <ComboBoxItem Content="跟随系统" Tag="system" />
+                    </ComboBox>
+                    <TextBlock Text="已授权软件" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock Text="路径、参数和关闭规则仅保存在本机；修改后重启客户端生效" TextWrapping="Wrap" />
+                    <Button Content="打开配置" HorizontalAlignment="Left" Click="OpenConfig_Click" />
+                    <TextBlock Text="云端轮询" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox x:Name="Poll" Header="拉取间隔（秒，最低 10）" Width="220" InputScope="Number" />
+                        <Button Content="应用" VerticalAlignment="Bottom" Click="Poll_Click" />
+                    </StackPanel>
+                    <TextBlock Text="关于" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock Text="启动后会自动检查；有新版本时提示，点一下即可升级" TextWrapping="Wrap" />
+                    <Button Content="检查更新" HorizontalAlignment="Left" Click="CheckUpdate_Click" />
+                </StackPanel>
+                <TextBlock Text="更多设置" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <TextBlock Text="音量与亮度快捷键、临时禁用鼠标与键盘、设备与账号、更新安装和版本历史，请在原版设置中操作。" TextWrapping="Wrap" />
+                <TextBlock Text="紧急解除 Ctrl+Alt+Shift+U；休眠 / 睡眠 / 锁屏 / 注销 / 关机自动解除；非管理员运行时送往高权限窗口（UAC、任务管理器）的输入不受拦。" TextWrapping="Wrap" Opacity="0.7" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>
