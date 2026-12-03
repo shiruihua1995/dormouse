@@ -1,6 +1,6 @@
 # WinUI 3 设置试验
 
-Windows 10 版本 1809 或更高版本，x64，.NET 8 SDK。使用 Windows App SDK 1.6，自包含、非 MSIX 打包。Windows 11 支持时使用 Mica，否则使用系统回退效果。
+Windows 10 版本 1809 或更高版本，x64，.NET SDK。默认使用 Windows App SDK 1.8，自包含、非 MSIX 打包。Windows 11 支持时使用 Mica，否则使用系统回退效果。
 
 在 Windows 上从本目录执行：
 
